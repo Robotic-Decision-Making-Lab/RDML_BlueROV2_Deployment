@@ -69,9 +69,11 @@ class Bar30Router(Node):
         # depth.
         depth = (press_abs * 100 - atm_press) / self.params.fluid_density / g
 
-        # the MS5837-30BA datasheet lists the RMS resolution as 0.2 mbar for the default
-        # settings. estimate the covariance from this measurement
-        cov = ((0.2 * 100) ** 2) / self.params.fluid_density / -g
+        # the MS5837-30BA datasheet lists the RMS resolution as 0.2 mbar (~2 mm), which
+        # matches the static pool noise, but thruster wash, waves, and flow over the
+        # port add more in practice. use a 1.5 cm standard deviation instead
+        depth_std_dev = 0.015  # m
+        cov = depth_std_dev**2
 
         msg = PoseWithCovarianceStamped()
         msg.header.stamp = self.get_clock().now().to_msg()

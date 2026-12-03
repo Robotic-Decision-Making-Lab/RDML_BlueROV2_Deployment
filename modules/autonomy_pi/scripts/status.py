@@ -77,8 +77,7 @@ def bottle(
     if temperature is not None:
         value += f"  {temperature.temperature:4.1f} C"
     if humidity is not None:
-        # the BME680 driver publishes percent, not RelativeHumidity's 0-1 fraction
-        value += f"  {humidity.relative_humidity:3.0f}% RH"
+        value += f"  {humidity.relative_humidity:3.0%} RH"
 
     if psi > MAX_BOTTLE_PSI:
         return Row(label, value, Level.FAIL, "NO VACUUM")
@@ -99,7 +98,7 @@ def switches(chip: gpiod.Chip) -> list[Row]:
     # request the lines as-is, since reconfiguring a pin would toggle its device
     config = {tuple(PINS.values()): gpiod.LineSettings(direction=Direction.AS_IS)}
     try:
-        with chip.request_lines(config, consumer="vstat") as request:
+        with chip.request_lines(config, consumer="vstat") as request:  # type: ignore
             values = {name: request.get_value(pin) for name, pin in PINS.items()}
     except OSError as e:
         # another process (e.g., power.py) holds a line, so try again next redraw

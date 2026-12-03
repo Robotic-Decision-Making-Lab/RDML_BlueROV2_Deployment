@@ -29,3 +29,6 @@ nucleus_driver:
     # - y: Right
     # - z: Down
     child_frame_id: "dvl_link"
+
+    # Don't report invalid velocities to the EKFs
+    report_invalid: false

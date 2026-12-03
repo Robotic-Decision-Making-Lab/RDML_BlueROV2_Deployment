@@ -65,8 +65,9 @@ STILL_WINDOW = 3.0
 
 def mavlink_payload(msg, size: int) -> bytes:
     raw = struct.pack(f"<{len(msg.payload64)}Q", *msg.payload64)[: msg.len]
-    # MAVLink 2 trims trailing zero bytes from the payload, so pad back to the full size
-    return raw.ljust(size, b"\x00")
+    # MAVLink 2 trims trailing zero bytes from the payload, so pad back to the full size.
+    # Extension fields can also make it longer than the base fields, so drop those.
+    return raw.ljust(size, b"\x00")[:size]
 
 
 def decode_attitude(msg) -> float | None:
