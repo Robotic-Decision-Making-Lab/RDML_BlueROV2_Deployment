@@ -3,6 +3,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 
 namespace
 {
@@ -28,11 +29,9 @@ auto BNO085::begin(
   uint8_t int_pin,
   uint8_t rst_pin,
   uint32_t report_period_ms,
-  uint32_t gyro_stale_ms,
   uint32_t timeout_ms) -> bool
 {
   report_period_ms_ = report_period_ms;
-  gyro_stale_ms_ = gyro_stale_ms;
 
   const uint32_t start = millis();
   while (millis() - start < timeout_ms) {
@@ -48,7 +47,7 @@ auto BNO085::configure() -> bool
 {
   have_accel_ = false;
   have_quat_ = false;
-  last_gyro_ms_ = 0;
+  have_gyro_ = false;
 
   const bool ok = set_reports();
   delay(100);
@@ -93,7 +92,7 @@ auto BNO085::read() -> std::optional<Sample>
         sample_.gy = imu_.getGyroY();
         sample_.gz = imu_.getGyroZ();
         accuracy_.gyro = imu_.sensorValue.status & 0x03U;
-        last_gyro_ms_ = millis();
+        have_gyro_ = true;
         break;
       }
       case SH2_MAGNETIC_FIELD_CALIBRATED: {
@@ -123,13 +122,17 @@ auto BNO085::read() -> std::optional<Sample>
   have_accel_ = false;
   have_quat_ = false;
 
-  if (millis() - last_gyro_ms_ > gyro_stale_ms_) {
-    sample_.gx = 0.0F;
-    sample_.gy = 0.0F;
-    sample_.gz = 0.0F;
+  // gyroscope reports don't arrive with every sample, so flag the angular velocity as
+  // missing instead of repeating the last reading; the receiver can then ignore it
+  Sample sample = sample_;
+  if (!have_gyro_) {
+    sample.gx = std::numeric_limits<float>::quiet_NaN();
+    sample.gy = std::numeric_limits<float>::quiet_NaN();
+    sample.gz = std::numeric_limits<float>::quiet_NaN();
   }
+  have_gyro_ = false;
 
-  return sample_;
+  return sample;
 }
 
 auto BNO085::start_calibration() -> bool { return calibrate(CAL_MASK_CALIBRATING); }

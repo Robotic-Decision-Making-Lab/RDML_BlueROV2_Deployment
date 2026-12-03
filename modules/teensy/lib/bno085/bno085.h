@@ -36,7 +36,6 @@ public:
     uint8_t int_pin,
     uint8_t rst_pin,
     uint32_t report_period_ms = 5,
-    uint32_t gyro_stale_ms = 100,
     uint32_t timeout_ms = 5000) -> bool;
 
   /// (re-)enable the sensor reports the driver depends on
@@ -49,6 +48,9 @@ public:
   [[nodiscard]] auto reset() -> bool;
 
   /// read the next available Sample, if a complete one is ready
+  ///
+  /// the angular velocity is NaN when no gyroscope report has arrived since the
+  /// previous Sample, so that a stale reading is never mistaken for a fresh one
   [[nodiscard]] auto read() -> std::optional<Sample>;
 
   /// begin calibrating the accelerometer, gyroscope, and magnetometer
@@ -81,11 +83,10 @@ private:
   SensorAccuracy accuracy_{};
 
   uint32_t report_period_ms_{0};
-  uint32_t gyro_stale_ms_{0};
 
   bool have_accel_{false};
   bool have_quat_{false};
-  uint32_t last_gyro_ms_{0};
+  bool have_gyro_{false};
 
   uint8_t cal_mask_{0};
 };

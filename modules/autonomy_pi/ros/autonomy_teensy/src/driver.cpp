@@ -1,6 +1,7 @@
 #include "autonomy_teensy/driver.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <vector>
 
 #include "autonomy_teensy/client.hpp"
@@ -81,6 +82,16 @@ auto TeensyDriver::on_configure(const rclcpp_lifecycle::State & /*previous_state
       msg.orientation_covariance[i * 3 + i] = params_.orientation_covariance[i];
       msg.angular_velocity_covariance[i * 3 + i] = params_.angular_velocity_covariance[i];
       msg.linear_acceleration_covariance[i * 3 + i] = params_.linear_acceleration_covariance[i];
+    }
+
+    // the Teensy sends NaN when the IMU had no new gyroscope report for this sample;
+    // following sensor_msgs/Imu, mark the angular velocity as unavailable with a -1 in
+    // the first covariance element so that consumers (e.g., robot_localization) skip it
+    const auto & w = msg.angular_velocity;
+    if (!std::isfinite(w.x) || !std::isfinite(w.y) || !std::isfinite(w.z)) {
+      msg.angular_velocity = geometry_msgs::msg::Vector3();
+      msg.angular_velocity_covariance.fill(0.0);
+      msg.angular_velocity_covariance[0] = -1.0;
     }
 
     imu_pub_->publish(msg);
