@@ -55,7 +55,7 @@ impedance_controller:
         kp: 40.0
         kd: 2.5
       z:
-        kp: 50.0
+        kp: 60.0
         kd: 1.0
       rx:
         kp: 6.5
@@ -64,7 +64,7 @@ impedance_controller:
         kp: 6.5
         kd: 0.25
       rz:
-        kp: 6.5
+        kp: 10.5
         kd: 0.25
 
 thruster_allocation_matrix_controller:
@@ -145,8 +145,8 @@ thruster4_controller:
 thruster5_controller:
   ros__parameters:
     thruster: thruster5_joint
-    min_thrust: -40.0
-    max_thrust: 40.0
+    min_thrust: -50.0
+    max_thrust: 50.0
     min_deadband_pwm: 1470
     max_deadband_pwm: 1530
     neutral_pwm: 1500
@@ -156,8 +156,8 @@ thruster5_controller:
 thruster6_controller:
   ros__parameters:
     thruster: thruster6_joint
-    min_thrust: -40.0
-    max_thrust: 40.0
+    min_thrust: -50.0
+    max_thrust: 50.0
     min_deadband_pwm: 1470
     max_deadband_pwm: 1530
     neutral_pwm: 1500
@@ -167,8 +167,8 @@ thruster6_controller:
 thruster7_controller:
   ros__parameters:
     thruster: thruster7_joint
-    min_thrust: -40.0
-    max_thrust: 40.0
+    min_thrust: -50.0
+    max_thrust: 50.0
     min_deadband_pwm: 1470
     max_deadband_pwm: 1530
     neutral_pwm: 1500
@@ -178,8 +178,8 @@ thruster7_controller:
 thruster8_controller:
   ros__parameters:
     thruster: thruster8_joint
-    min_thrust: -40.0
-    max_thrust: 40.0
+    min_thrust: -50.0
+    max_thrust: 50.0
     min_deadband_pwm: 1470
     max_deadband_pwm: 1530
     neutral_pwm: 1500
