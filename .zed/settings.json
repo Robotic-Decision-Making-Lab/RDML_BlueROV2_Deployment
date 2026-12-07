@@ -6,4 +6,10 @@
   "file_types": {
     "YAML": ["yaml", "repos"],
   },
+  "languages": {
+    "YAML": {
+      "tab_size": 2,
+      "hard_tabs": false,
+    },
+  },
 }
