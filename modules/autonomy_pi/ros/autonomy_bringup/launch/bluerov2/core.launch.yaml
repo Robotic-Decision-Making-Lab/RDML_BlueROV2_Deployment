@@ -1,0 +1,8 @@
+launch:
+  # launches core nodes needed by all interfaces
+
+  - include:
+      file: $(find-pkg-share autonomy_bringup)/launch/common/base.launch.yaml
+      arg:
+        - name: description_file
+          value: $(find-pkg-share autonomy_description)/description/bluerov2/config.xacro

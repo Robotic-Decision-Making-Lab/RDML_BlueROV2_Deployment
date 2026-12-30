@@ -138,6 +138,24 @@ flowchart LR
 - The core autonomy stack, including transforms, state estimation, and control
   are loaded by default on the `autonomy_pi` via [service](modules/autonomy_pi/services/)
 
+### Vehicle Configurations
+
+The launch files, configurations, and descriptions used by the `autonomy_pi` are separated by
+vehicle configuration. Files shared by all configurations are located in the `common` folders.
+
+| Configuration | Description                 | Launch                                          |
+| ------------- | --------------------------- | ----------------------------------------------- |
+| `bluerov2`    | BlueROV2 Heavy              | Loaded on boot                                  |
+| `uvms`        | BlueROV2 Heavy with Alpha 5 | `ros2 launch autonomy_bringup uvms.launch.yaml` |
+
+The UVMS launch file replaces the core and control services, so stop these before launching it. The
+state estimation service is used by both configurations and should be left running:
+
+```bash
+sudo systemctl stop ros-controllers ros-core
+ros2 launch autonomy_bringup uvms.launch.yaml serial_port:=/dev/ttyUSB0
+```
+
 ---
 
 ## Getting Started

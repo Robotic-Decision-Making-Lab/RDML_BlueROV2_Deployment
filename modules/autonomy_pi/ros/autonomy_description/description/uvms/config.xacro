@@ -1,0 +1,26 @@
+<?xml version="1.0" ?>
+<robot name="uvms" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find autonomy_description)/description/uvms/uvms.urdf.xacro" />
+  <xacro:include filename="$(find autonomy_description)/description/uvms/hydrodynamics.xacro" />
+  <xacro:include filename="$(find autonomy_description)/description/bluerov2/ros2_control.xacro" />
+  <xacro:include filename="$(find reach_description)/description/alpha_5/ros2_control.xacro" />
+
+  <xacro:arg name="prefix" default="" />
+  <xacro:arg name="arm_prefix" default="alpha_" />
+  <xacro:arg name="serial_port" default="/dev/ttyUSB0" />
+  <xacro:arg name="joint_limits_file" default="$(find autonomy_description)/config/uvms/joint_limits.yaml" />
+
+  <!-- these are only used in simulation, but are required by the Alpha 5 macros -->
+  <xacro:arg name="use_sim" default="false" />
+  <xacro:arg name="initial_positions_file" default="$(find reach_description)/config/alpha_5/initial_positions.yaml" />
+
+  <xacro:uvms_urdf prefix="$(arg prefix)" arm_prefix="$(arg arm_prefix)" joint_limits_file="$(arg joint_limits_file)" />
+  <xacro:uvms_hydrodynamics />
+
+  <xacro:bluerov2_system prefix="$(arg prefix)" />
+  <xacro:alpha_5_system prefix="$(arg prefix)$(arg arm_prefix)" serial_port="$(arg serial_port)"
+    initial_positions_file="$(arg initial_positions_file)" joint_limits_file="$(arg joint_limits_file)"
+    use_mock_hardware="false" />
+
+</robot>

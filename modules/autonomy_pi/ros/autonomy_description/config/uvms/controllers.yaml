@@ -1,0 +1,260 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50 # Hz
+    hardware_components_initial_state:
+      inactive:
+        - thruster_control_system
+        - ReachAlpha5
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    tcp_position_controller:
+      type: forward_command_controller/ForwardCommandController
+
+    whole_body_controller:
+      type: whole_body_controllers/IKController
+
+    adaptive_integral_terminal_sliding_mode_controller:
+      type: twist_controllers/AdaptiveIntegralTerminalSlidingModeController
+
+    thruster_allocation_matrix_controller:
+      type: thruster_allocation_matrix_controller/ThrusterAllocationMatrixController
+
+    # front-right (bottom)
+    thruster1_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+    # front-left (bottom)
+    thruster2_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+    # back-right (bottom)
+    thruster3_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+    # back-left (bottom)
+    thruster4_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+    # front-right (top)
+    thruster5_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+    # front-left (top)
+    thruster6_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+    # back-right (top)
+    thruster7_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+    # back-left (top)
+    thruster8_controller:
+      type: thruster_controllers/PolynomialThrustCurveController
+
+tcp_position_controller:
+  ros__parameters:
+    joints:
+      - alpha_axis_a
+    interface_name: position
+
+# task-priority inverse kinematics (TPIK) controller
+whole_body_controller:
+  ros__parameters:
+    ik_solver: task_priority_solver
+    command_interfaces:
+      - velocity
+    state_interfaces:
+      - position
+    controlled_joints:
+      - alpha_axis_e
+      - alpha_axis_d
+      - alpha_axis_c
+      - alpha_axis_b
+    use_external_measured_vehicle_states: true
+    vehicle_reference_controller: adaptive_integral_terminal_sliding_mode_controller
+    task_priority_solver:
+      end_effector_frame_id: alpha_tcp
+      constrained_joints:
+        - alpha_axis_c
+        - alpha_axis_d
+        - alpha_axis_e
+      end_effector_pose_task:
+        gain: 0.4
+      joint_limit_task:
+        alpha_axis_c:
+          safety_tolerance: 0.78539816 # 45 degrees
+          activation_threshold: 0.087 # 5 degrees
+          gain: 0.2
+        alpha_axis_d:
+          safety_tolerance: 0.03490659 # 2 degrees
+          activation_threshold: 0.087266463 # 5 degrees
+          gain: 0.2
+        alpha_axis_e:
+          safety_tolerance: 0.087266 # 5 degrees
+          activation_threshold: 0.087266 # 5 degrees
+          gain: 0.2
+
+# TODO(evan): these gains were tuned in simulation and need to be re-tuned on the vehicle
+adaptive_integral_terminal_sliding_mode_controller:
+  ros__parameters:
+    reference_controller: thruster_allocation_matrix_controller
+    use_external_measured_states: true
+    gains:
+      lambda: 0.3
+      x:
+        alpha: 12.0
+        k1_min: 0.1
+        k2: 0.4
+        k_theta: 2.0
+        mu: 0.01
+      y:
+        alpha: 12.0
+        k1_min: 0.1
+        k2: 0.4
+        k_theta: 2.0
+        mu: 0.01
+      z:
+        alpha: 16.0
+        k1_min: 0.1
+        k2: 0.4
+        k_theta: 2.0
+        mu: 0.01
+      rx:
+        alpha: 0.5
+        k1_min: 0.1
+        k2: 0.4
+        k_theta: 2.0
+        mu: 0.01
+      ry:
+        alpha: 20.0
+        k1_min: 0.1
+        k2: 1.0
+        k_theta: 2.0
+        mu: 0.01
+      rz:
+        alpha: 14.0
+        k1_min: 0.1
+        k2: 0.4
+        k_theta: 2.0
+        mu: 0.01
+
+thruster_allocation_matrix_controller:
+  ros__parameters:
+    thrusters:
+      - thruster1_joint
+      - thruster2_joint
+      - thruster3_joint
+      - thruster4_joint
+      - thruster5_joint
+      - thruster6_joint
+      - thruster7_joint
+      - thruster8_joint
+    reference_controllers:
+      - thruster1_controller
+      - thruster2_controller
+      - thruster3_controller
+      - thruster4_controller
+      - thruster5_controller
+      - thruster6_controller
+      - thruster7_controller
+      - thruster8_controller
+
+    # this is the standard BlueROV2 Heavy TAM, transformed into the
+    # FLU frame to be consistent with the rest of ROS
+    tam:
+      x: [-0.707, -0.707, 0.707, 0.707, 0.0, 0.0, 0.0, 0.0]
+      y: [-0.707, 0.707, -0.707, 0.707, 0.0, 0.0, 0.0, 0.0]
+      z: [0.0, 0.0, 0.0, 0.0, -1.0, -1.0, -1.0, -1.0]
+      rx: [-0.06, 0.06, -0.06, 0.06, 0.21805, -0.21805, 0.21805, -0.21805]
+      ry: [0.06, 0.06, -0.06, -0.06, 0.12, 0.12, -0.12, -0.12]
+      rz: [-0.1888, 0.1888, 0.1888, -0.1888, 0.0, 0.0, 0.0, 0.0]
+
+thruster1_controller:
+  ros__parameters:
+    thruster: thruster1_joint
+    min_thrust: -25.0
+    max_thrust: 25.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: true
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]
+
+thruster2_controller:
+  ros__parameters:
+    thruster: thruster2_joint
+    min_thrust: -25.0
+    max_thrust: 25.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: true
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]
+
+thruster3_controller:
+  ros__parameters:
+    thruster: thruster3_joint
+    min_thrust: -25.0
+    max_thrust: 25.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: false
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]
+
+thruster4_controller:
+  ros__parameters:
+    thruster: thruster4_joint
+    min_thrust: -25.0
+    max_thrust: 25.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: false
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]
+
+thruster5_controller:
+  ros__parameters:
+    thruster: thruster5_joint
+    min_thrust: -30.0
+    max_thrust: 30.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: true
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]
+
+thruster6_controller:
+  ros__parameters:
+    thruster: thruster6_joint
+    min_thrust: -30.0
+    max_thrust: 30.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: false
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]
+
+thruster7_controller:
+  ros__parameters:
+    thruster: thruster7_joint
+    min_thrust: -30.0
+    max_thrust: 30.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: false
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]
+
+thruster8_controller:
+  ros__parameters:
+    thruster: thruster8_joint
+    min_thrust: -30.0
+    max_thrust: 30.0
+    min_deadband_pwm: 1470
+    max_deadband_pwm: 1530
+    neutral_pwm: 1500
+    reverse_spin_direction: true
+    thrust_curve_coefficients: [1498.0, 12.01, -0.04731, -0.002098, 0.00002251]

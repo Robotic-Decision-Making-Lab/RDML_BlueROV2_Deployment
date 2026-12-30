@@ -1,0 +1,21 @@
+launch:
+  # launches the core nodes and controllers for the UVMS (the BlueROV2 with an Alpha 5)
+  #
+  # this replaces core.launch.yaml and controllers.launch.py, so the ros-core and ros-controllers
+  # services need to be stopped first. estimation.launch.yaml is shared by both configurations.
+
+  - arg:
+      name: serial_port
+      default: /dev/ttyUSB0
+      description: "The serial port used to communicate with the Alpha 5."
+
+  - include:
+      file: $(find-pkg-share autonomy_bringup)/launch/common/base.launch.yaml
+      arg:
+        - name: description_file
+          value: $(find-pkg-share autonomy_description)/description/uvms/config.xacro
+        - name: description_args
+          value: serial_port:=$(var serial_port)
+
+  - include:
+      file: $(find-pkg-share autonomy_bringup)/launch/uvms/uvms_controllers.launch.py

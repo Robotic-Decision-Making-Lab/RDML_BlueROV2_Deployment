@@ -1,0 +1,36 @@
+launch:
+  # launches the nodes needed by every vehicle configuration. this should be included by the
+  # vehicle-specific launch files, which select the robot description to load
+
+  - arg:
+      name: description_file
+      description: "The vehicle description file."
+
+  - arg:
+      name: description_args
+      default: ""
+      description: "Additional xacro arguments used to load the description file."
+
+  - let:
+      name: robot_description
+      value: $(command 'xacro $(var description_file) $(var description_args)')
+
+  - let:
+      name: bme680_file
+      value: $(find-pkg-share bme680_driver)/config/bme680.yaml
+
+  - node:
+      pkg: bme680_driver
+      exec: bme680_driver
+      param:
+        - from: $(var bme680_file)
+
+  - node:
+      pkg: robot_state_publisher
+      exec: robot_state_publisher
+      param:
+        - name: robot_description
+          value: $(var robot_description)
+
+  - include:
+      file: $(find-pkg-share autonomy_bringup)/launch/common/tf.launch.yaml

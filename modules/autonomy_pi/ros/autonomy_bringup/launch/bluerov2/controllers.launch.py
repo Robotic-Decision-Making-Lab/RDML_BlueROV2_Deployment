@@ -33,6 +33,7 @@ def generate_launch_description() -> LaunchDescription:
         [
             FindPackageShare("autonomy_description"),
             "config",
+            "bluerov2",
             "controllers.yaml",
         ]
     )
@@ -137,6 +138,7 @@ def generate_launch_description() -> LaunchDescription:
                 [
                     FindPackageShare("autonomy_description"),
                     "config",
+                    "bluerov2",
                     "coordinator.yaml",
                 ]
             )

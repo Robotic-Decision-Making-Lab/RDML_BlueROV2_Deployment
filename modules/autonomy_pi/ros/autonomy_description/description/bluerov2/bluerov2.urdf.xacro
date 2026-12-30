@@ -48,7 +48,7 @@
     </joint>
 
     <!-- Import T200 macro -->
-    <xacro:include filename="$(find autonomy_description)/description/urdf/t200.urdf.xacro" />
+    <xacro:include filename="$(find autonomy_description)/description/common/t200.urdf.xacro" />
 
     <xacro:t200_urdf parent="${prefix}base_link" prefix="${prefix}" ccw="true" id="1">
       <origin rpy="-1.571 1.571 -1.047" xyz="0.09 -0.104 0.0" />

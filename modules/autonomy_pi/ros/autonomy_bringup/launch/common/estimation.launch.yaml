@@ -4,19 +4,19 @@ launch:
 
   - let:
       name: ekf_file
-      value: $(find-pkg-share autonomy_description)/config/ekf.yaml
+      value: $(find-pkg-share autonomy_description)/config/common/ekf.yaml
 
   - let:
       name: dvl_file
-      value: $(find-pkg-share autonomy_description)/config/dvl.yaml
+      value: $(find-pkg-share autonomy_description)/config/common/dvl.yaml
 
   - let:
       name: teensy_file
-      value: $(find-pkg-share autonomy_description)/config/teensy.yaml
+      value: $(find-pkg-share autonomy_description)/config/common/teensy.yaml
 
   - let:
       name: routes_file
-      value: $(find-pkg-share autonomy_description)/config/routes.yaml
+      value: $(find-pkg-share autonomy_description)/config/common/routes.yaml
 
   # we remap the state estimator topic to a vehicle-specific topic to handle
   # scenarios where there are multiple estimators running (e.g., object detection)

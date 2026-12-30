@@ -32,6 +32,12 @@
   <exec_depend>thruster_allocation_matrix_controller</exec_depend>
   <exec_depend>thruster_controllers</exec_depend>
   <exec_depend>thruster_hardware</exec_depend>
+  <exec_depend>twist_controllers</exec_depend>
+  <exec_depend>whole_body_controllers</exec_depend>
+  <exec_depend>ik_solvers</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>forward_command_controller</exec_depend>
+  <exec_depend>reach_hardware</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
