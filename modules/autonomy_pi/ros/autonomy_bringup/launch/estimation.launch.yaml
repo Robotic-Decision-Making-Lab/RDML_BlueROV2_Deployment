@@ -37,11 +37,15 @@ launch:
       param:
         - from: $(var routes_file)
 
-  - include:
-      file: $(find-pkg-share nucleus_driver)/launch/dvl.launch.py
-      arg:
-        - name: parameters_file
-          value: $(var dvl_file)
+  - group:
+      - set_remap:
+          from: /nucleus_driver/twist
+          to: /vehicle/twist
+      - include:
+          file: $(find-pkg-share nucleus_driver)/launch/dvl.launch.py
+          arg:
+            - name: parameters_file
+              value: $(var dvl_file)
 
   - group:
       - set_remap:
