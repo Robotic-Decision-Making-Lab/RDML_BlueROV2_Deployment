@@ -73,7 +73,7 @@ flowchart LR
     MAVROS -- "/uas1/mavlink_source" --> Bar30
     IMU -- "serial, 921600 baud" --> Agent
     Agent -- "/vehicle/imu01" --> EKF
-    DVL -- "/nucleus_driver/twist" --> EKF
+    DVL -- "/vehicle/twist" --> EKF
     Bar30 -- "/vehicle/depth" --> EKF
     EKF -- "/vehicle/odometry/filtered" --> RC
     Coord -- "controller_manager/switch_controller" --> RC
